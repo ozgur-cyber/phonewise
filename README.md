@@ -52,28 +52,44 @@ Tarayıcıda `http://localhost:3000` adresini açın. İlk açılışta `data/ph
 
 ## Supabase Kurulumu (Üretim Veritabanı + Auth + RLS)
 
+### Seçenek A — Otomatik Tek Komut Kurulum (Önerilen)
+
+1. [Supabase Account Tokens](https://supabase.com/dashboard/account/tokens) üzerinden bir Personal Access Token (`sbp_...`) oluşturun.
+2. Aşağıdaki komutu çalıştırın:
+
+```bash
+SUPABASE_ACCESS_TOKEN=sbp_... npm run supabase:provision
+```
+
+Bu komut `eu-central-1` bölgesinde `phonewise` projesini oluşturur, `001`–`004` SQL migration dosyalarını (25+ tablo, RLS politikaları, 25 marka, 44 doğrulanmış telefon ve 15 Türkçe rehber) uygular ve genel bağlantı bilgilerini `.env.local` dosyasına yazar.
+
+### Seçenek B — Manuel SQL Editor Kurulumu
+
 1. [Supabase](https://supabase.com/) üzerinde yeni proje oluşturun.
-2. SQL Editor veya Supabase CLI üzerinden sırasıyla migration dosyalarını çalıştırın:
+2. SQL Editor üzerinden sırasıyla çalıştırın:
    - `supabase/migrations/001_initial_schema.sql` (25+ tablo ve tetikleyiciler)
    - `supabase/migrations/002_rls_policies.sql` (Kullanıcı izolasyonu & admin yetki politikaları)
    - `supabase/migrations/003_seed_reference.sql` (25 marka, garanti türleri, 2026 IMEI mevzuat sabitleri)
+   - `supabase/migrations/004_seed_catalog.sql` (44 doğrulanmış telefon, teknik özellikler, fiyatlar, benchmarklar, oyun testleri ve 15 rehber)
 3. `.env.local` dosyanıza `NEXT_PUBLIC_SUPABASE_URL` ve `NEXT_PUBLIC_SUPABASE_ANON_KEY` değerlerini girin.
-4. Yapay Zekâ Danışmanı için sunucu ortamına (asla `NEXT_PUBLIC_` olmadan!) `GEMINI_API_KEY`, `OPENAI_API_KEY` veya `ANTHROPIC_API_KEY` ekleyin.
 
 ---
 
-## Hosting Notu: GitHub Pages vs Vercel / Netlify / Railway
+## GitHub Pages Yayını & Hibrit Mimari
 
-PhoneWise gerçek sunucu tarafı API rotaları (`/api/auth/*`, `/api/decision`, `/api/advisor/chat`, `/api/account`, `/api/reviews`, `/api/admin`), HttpOnly oturum çerezleri, güvenli AI API proxy'si ve veritabanı bağlantısı içerir.
+PhoneWise hem **GitHub Pages statik yayını** (`npm run build:gh-pages`, `.github/workflows/deploy-pages.yml`) hem de **tam sunucu (Next.js Node / Vercel / Netlify / Railway)** mimarisiyle çalışacak şekilde tasarlanmıştır:
 
-- **GitHub Pages yalnızca statik HTML/JS barındırır;** sunucu rotaları ve gizli AI API anahtarları GitHub Pages üzerinde çalışmaz (sahte/güvensiz frontend API çağrısı yapılmaz).
-- **Önerilen Ücretsiz Hosting:** **Vercel** (Next.js yerel desteği), **Netlify** veya **Railway** + **Supabase Free Tier** ile tüm sunucu rotaları, Auth ve AI danışmanı eksiksiz ve ücretsiz olarak yayına alınabilir.
+- **GitHub Pages (`https://ozgur-cyber.github.io/phonewise/`):**
+  - Katalog (44 doğrulanmış model), 5 adımlı Karar Testi, Çoklu Karşılaştırma, Oyun FPS Laboratuvarı, 2026 IMEI Hesaplayıcı, İkinci El Değerleme ve 15 Türkçe rehber doğrudan statik yayında tam çalışır.
+  - GitHub Repository Settings → Variables altında `NEXT_PUBLIC_SUPABASE_URL` ve `NEXT_PUBLIC_SUPABASE_ANON_KEY` tanımlandığında, **Gerçek Kullanıcı Hesapları (Auth), Favoriler, Fiyat Alarmları, Karar Raporu Kaydı, Yorumlar ve Admin Paneli** sahte backend olmadan doğrudan Supabase PostgreSQL + RLS üzerinden çalışır.
+  - **Güvenlik gereği** gizli LLM API anahtarları (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`) asla GitHub Pages tarayıcı paketine gömülmez; bunun için Danışman sayfası statik ortamda şeffaf şekilde kural tabanlı veri motorunu kullanır (tam sunucu LLM danışmanı için Vercel / Netlify / Railway üzerinde deploy edilebilir).
 
 ---
 
 ## Bilinen Eksikler ve Sonraki Aşamalar (TODO)
 
 - `TODO(live-feeds)`: Perakende sitelerinin resmi affiliate/partner XML veya API anlaşmaları sağlandığında `src/lib/pricing/adapters.ts` içine zamanlanmış fiyat güncelleme cron işi (Edge Function / GitHub Actions) bağlanabilir.
-- `TODO(supabase-sync)`: Yerel SQLite'taki 29+ doğrulanmış cihaz kaydını doğrudan Supabase PostgreSQL tablolarına aktaran tek komutluk `scripts/seed-supabase.ts` betiği eklenebilir.
 - `TODO(i18n-en)`: `src/lib/i18n/index.ts` içindeki İngilizce sözlük kapsamı tüm alt sayfalara genişletilebilir.
 - `TODO(email-alerts)`: Fiyat alarmı hedef fiyata indiğinde kullanıcıya otomatik e-posta göndermek için Resend / Postmark webhook entegrasyonu eklenebilir.
+- `TODO(edge-ai-proxy)`: GitHub Pages statik yayından canlı LLM danışmanı çağırmak istenirse Supabase Edge Function üzerinde güvenli AI proxy eklenebilir.
+

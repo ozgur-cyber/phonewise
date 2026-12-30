@@ -1,9 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
-import { listBrands, listPhones } from "@/lib/db/local-sqlite";
+import { getCatalogBrands, getCatalogPhones } from "@/lib/data/server-catalog";
 import { DecisionWizardClient } from "@/components/DecisionWizardClient";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Akıllı Telefon Alım Karar Testi (5 Adım)",
@@ -11,14 +9,9 @@ export const metadata: Metadata = {
     "Telefonunu değiştirmeli misin, batarya mı değiştirmelisin yoksa hangi bütçe dostu modele geçmelisin? 5 adımlı bağımsız telefon alım danışmanlığı testi.",
 };
 
-export default async function DecisionWizardPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ current?: string; battery?: string }>;
-}) {
-  const params = await searchParams;
-  const phones = listPhones();
-  const brands = listBrands();
+export default function DecisionWizardPage() {
+  const phones = getCatalogPhones();
+  const brands = getCatalogBrands();
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
@@ -34,12 +27,7 @@ export default async function DecisionWizardPage({
         </p>
       </div>
 
-      <DecisionWizardClient
-        phones={phones}
-        brands={brands}
-        initialCurrentSlug={params.current || "apple-iphone-15-pro"}
-        initialBattery={params.battery ? Number(params.battery) : 84}
-      />
+      <DecisionWizardClient phones={phones} brands={brands} />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Plus, Save, Sparkles, Trophy, X } from "lucide-react";
 import type { PhoneFullRecord } from "@/types/phone";
@@ -12,6 +12,7 @@ import {
 import { displaySpec, formatTRY, formatUSD } from "@/lib/utils";
 import { PhoneVisual } from "./PhoneCard";
 import { useApp } from "./AppProvider";
+import { clientAccountMutation } from "@/lib/client-api";
 
 export function CompareClient({
   allPhones,
@@ -30,6 +31,15 @@ export function CompareClient({
   const [addSlug, setAddSlug] = useState("");
   const [weights, setWeights] = useState<ComparisonWeights>(DEFAULT_COMPARISON_WEIGHTS);
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const raw = sp.get("phones");
+    if (raw) {
+      const parsed = raw.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 4);
+      if (parsed.length >= 2) setSelectedSlugs(parsed);
+    }
+  }, []);
 
   const selectedPhones = useMemo(
     () =>
@@ -55,18 +65,14 @@ export function CompareClient({
       setSaveMsg("Karşılaştırmayı kaydetmek için giriş yapmalısınız.");
       return;
     }
-    const res = await fetch("/api/account", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "save_comparison",
-        title: selectedPhones.map((p) => p.name).join(" vs "),
-        phone_slugs: selectedSlugs,
-        weights,
-      }),
+    const res = await clientAccountMutation(user.id, {
+      action: "save_comparison",
+      title: selectedPhones.map((p) => p.name).join(" vs "),
+      phone_slugs: selectedSlugs,
+      weights,
     });
     if (res.ok) setSaveMsg("Karşılaştırma profilinize kaydedildi.");
-    else setSaveMsg("Kaydetme başarısız oldu.");
+    else setSaveMsg(res.error || "Kaydetme başarısız oldu.");
   };
 
   const rows: Array<{ label: string; getVal: (p: PhoneFullRecord) => string }> = [

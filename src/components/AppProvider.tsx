@@ -2,6 +2,13 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import type { Locale, UserProfile } from "@/types/phone";
+import {
+  clientAccountMutation,
+  clientGetAccountBundle,
+  clientGetSession,
+} from "@/lib/client-api";
+
+export type BackendMode = "supabase" | "local_sqlite" | "static_unconfigured";
 
 interface AppContextValue {
   theme: "light" | "dark";
@@ -12,7 +19,7 @@ interface AppContextValue {
   toggleCompare: (slug: string) => void;
   clearCompare: () => void;
   user: UserProfile | null;
-  backendMode: "supabase" | "local_sqlite";
+  backendMode: BackendMode;
   refreshUser: () => Promise<void>;
   favorites: string[];
   toggleFavorite: (slug: string) => Promise<{ ok: boolean; error?: string }>;
@@ -25,13 +32,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocale] = useState<Locale>("tr");
   const [compareSlugs, setCompareSlugs] = useState<string[]>([]);
   const [user, setUser] = useState<UserProfile | null>(null);
-  const [backendMode, setBackendMode] = useState<"supabase" | "local_sqlite">("local_sqlite");
+  const [backendMode, setBackendMode] = useState<BackendMode>("local_sqlite");
   const [favorites, setFavorites] = useState<string[]>([]);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("pw_theme");
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const initial = savedTheme === "dark" || savedTheme === "light" ? savedTheme : prefersDark ? "dark" : "light";
+    const initial =
+      savedTheme === "dark" || savedTheme === "light"
+        ? savedTheme
+        : prefersDark
+        ? "dark"
+        : "light";
     setTheme(initial);
     document.documentElement.classList.toggle("dark", initial === "dark");
 
@@ -48,17 +60,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const refreshUser = useCallback(async () => {
     try {
-      const res = await fetch("/api/auth/me", { cache: "no-store" });
-      if (!res.ok) return;
-      const data = await res.json();
-      setUser(data.user ?? null);
-      if (data.backend_mode) setBackendMode(data.backend_mode);
-      if (data.user) {
-        const accRes = await fetch("/api/account", { cache: "no-store" });
-        if (accRes.ok) {
-          const accData = await accRes.json();
-          setFavorites((accData.favorites ?? []).map((f: { phone_slug: string }) => f.phone_slug));
-        }
+      const sess = await clientGetSession();
+      setUser(sess.user);
+      setBackendMode(sess.backendMode);
+      if (sess.user) {
+        const bundle = await clientGetAccountBundle(sess.user.id);
+        setFavorites((bundle?.favorites ?? []).map((f: { phone_slug: string }) => f.phone_slug));
       } else {
         setFavorites([]);
       }
@@ -99,18 +106,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!user) {
         return { ok: false, error: "Favorilere eklemek için giriş yapmalısınız." };
       }
-      const res = await fetch("/api/account", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "toggle_favorite", phone_slug: slug }),
+      const res = await clientAccountMutation(user.id, {
+        action: "toggle_favorite",
+        phone_slug: slug,
       });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        return { ok: false, error: err.error || "İşlem başarısız." };
-      }
-      const data = await res.json();
+      if (!res.ok) return { ok: false, error: res.error || "İşlem başarısız." };
       setFavorites((prev) =>
-        data.favorited ? Array.from(new Set([...prev, slug])) : prev.filter((s) => s !== slug)
+        res.favorited ? Array.from(new Set([...prev, slug])) : prev.filter((s) => s !== slug)
       );
       return { ok: true };
     },

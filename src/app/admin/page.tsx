@@ -16,49 +16,20 @@ import {
   Tag,
   X,
 } from "lucide-react";
-import type { Brand, GuideArticle, PhoneFullRecord, UserReview } from "@/types/phone";
-import type { AdapterHealthResult } from "@/lib/pricing/adapters";
 import { cn, formatDateTR, formatTRY } from "@/lib/utils";
 import { useApp } from "@/components/AppProvider";
+import {
+  clientAdminAction,
+  clientLoadAdminData,
+  type AdminDashboardData,
+} from "@/lib/client-api";
 
 type AdminTab = "audit" | "catalog" | "pricing" | "benchmarks" | "reviews" | "guides" | "adapters" | "logs";
 
-interface AdminData {
-  stats: {
-    total_brands: number;
-    total_phones: number;
-    priced_phones: number;
-    pending_reviews: number;
-    published_guides: number;
-  };
-  brands: Brand[];
-  phones: PhoneFullRecord[];
-  reviews: UserReview[];
-  guides: GuideArticle[];
-  adapters: AdapterHealthResult[];
-  data_audit: Array<{
-    slug: string;
-    name: string;
-    brand_name: string;
-    release_year: number;
-    missing_count: number;
-    missing_fields: string[];
-  }>;
-  logs: Array<{
-    id: string;
-    admin_email: string | null;
-    action: string;
-    entity_type: string;
-    entity_id: string | null;
-    reason: string | null;
-    created_at: string;
-  }>;
-}
-
 export default function AdminPanelPage() {
-  const { user } = useApp();
+  const { user, backendMode } = useApp();
   const [tab, setTab] = useState<AdminTab>("audit");
-  const [data, setData] = useState<AdminData | null>(null);
+  const [data, setData] = useState<AdminDashboardData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -95,33 +66,27 @@ export default function AdminPanelPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/admin", { cache: "no-store" });
-      if (!res.ok) {
-        const d = await res.json().catch(() => ({}));
-        setError(d.error || "Yönetici yetkisi gerekli.");
+      const res = await clientLoadAdminData(user);
+      if (!res.ok || !res.data) {
+        setError(res.error || "Yönetici yetkisi gerekli.");
         setData(null);
         return;
       }
-      setData(await res.json());
+      setData(res.data);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     void loadAdmin();
-  }, [loadAdmin, user]);
+  }, [loadAdmin]);
 
   const postAction = async (payload: Record<string, unknown>, successText: string) => {
     setMsg(null);
-    const res = await fetch("/api/admin", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const d = await res.json();
+    const res = await clientAdminAction(user, payload);
     if (!res.ok) {
-      setMsg(`Hata: ${d.error}`);
+      setMsg(`Hata: ${res.error || "İşlem başarısız."}`);
       return false;
     }
     setMsg(successText);
@@ -133,11 +98,21 @@ export default function AdminPanelPage() {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 text-center space-y-4">
         <Shield className="w-8 h-8 mx-auto text-amber-500" />
-        <h1 className="text-2xl font-semibold">Yönetici Erişimi Kısıtlı</h1>
+        <h1 className="text-2xl font-semibold">
+          {backendMode === "static_unconfigured"
+            ? "Supabase Bağlantısı Bekleniyor"
+            : "Yönetici Erişimi Kısıtlı"}
+        </h1>
         <p className="text-sm text-[color:var(--text-secondary)]">{error}</p>
-        <Link href="/giris" className="inline-block px-5 py-2.5 rounded-xl bg-[#0071e3] text-white text-sm font-semibold">
-          Yönetici Hesabıyla Giriş Yap
-        </Link>
+        {backendMode === "static_unconfigured" ? (
+          <Link href="/" className="inline-block px-5 py-2.5 rounded-xl bg-[#0071e3] text-white text-sm font-semibold">
+            Ana Sayfaya Dön
+          </Link>
+        ) : (
+          <Link href="/giris" className="inline-block px-5 py-2.5 rounded-xl bg-[#0071e3] text-white text-sm font-semibold">
+            Yönetici Hesabıyla Giriş Yap
+          </Link>
+        )}
       </div>
     );
   }
@@ -147,7 +122,8 @@ export default function AdminPanelPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-[#0071e3]">
-            Veri Doğrulama & Denetim Merkezi
+            Veri Doğrulama & Denetim Merkezi ·{" "}
+            {backendMode === "supabase" ? "Supabase PostgreSQL (RLS)" : "Yerel SQLite"}
           </p>
           <h1 className="text-3xl font-semibold tracking-tight">PhoneWise Admin Paneli</h1>
         </div>

@@ -5,10 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { UserPlus } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
+import { clientRegister } from "@/lib/client-api";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { refreshUser } = useApp();
+  const { refreshUser, backendMode } = useApp();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,13 +23,8 @@ export default function RegisterPage() {
     setError(null);
     setNotice(null);
     try {
-      const res = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ full_name: fullName, email, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
+      const data = await clientRegister(fullName, email, password);
+      if (!data.ok) {
         setError(data.error || "Kayıt başarısız.");
         return;
       }
@@ -36,7 +32,7 @@ export default function RegisterPage() {
       if (data.mode === "local_sqlite") {
         router.push("/hesabim");
       } else {
-        setNotice(data.verificationNotice);
+        setNotice(data.verificationNotice || "Hesabınız oluşturuldu.");
       }
     } finally {
       setLoading(false);
@@ -51,6 +47,12 @@ export default function RegisterPage() {
           Mevcut cihazını kaydet, fiyat alarmı kur, karar raporlarını sakla ve gerçek kullanıcı deneyimini paylaş.
         </p>
       </div>
+
+      {backendMode === "static_unconfigured" && (
+        <div className="rounded-2xl p-4 text-xs border bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-200 leading-relaxed">
+          <strong>Supabase Bağlantısı Bekleniyor:</strong> Supabase projesi bağlandığında kullanıcı kaydı doğrudan Supabase Auth & PostgreSQL üzerinde açılır.
+        </div>
+      )}
 
       <form onSubmit={handleRegister} className="surface-card rounded-2xl p-6 space-y-4">
         <label className="block space-y-1 text-xs">

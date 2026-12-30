@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, Cpu, Send, Sparkles } from "lucide-react";
+import { clientAskAdvisor, clientGetAdvisorStatus } from "@/lib/client-api";
 
 const SAMPLE_PROMPTS = [
   "iPhone 15 Pro kullanıyorum, Standoff 2'yi 120 FPS oynuyorum. iPhone 17 Pro Max'e geçmeye değer mi?",
@@ -33,10 +34,7 @@ export function AdvisorClient() {
   const [useDeterministicFallback, setUseDeterministicFallback] = useState(true);
 
   useEffect(() => {
-    fetch("/api/advisor/chat")
-      .then((r) => r.json())
-      .then(setStatus)
-      .catch(() => null);
+    void clientGetAdvisorStatus().then(setStatus);
   }, []);
 
   const sendMessage = async (text: string) => {
@@ -48,16 +46,8 @@ export function AdvisorClient() {
     setError(null);
 
     try {
-      const res = await fetch("/api/advisor/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: trimmed,
-          allow_rule_based_fallback: useDeterministicFallback,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
+      const data = await clientAskAdvisor(trimmed, useDeterministicFallback);
+      if (!data.ok || !data.answer) {
         setError(data.error || "Yanıt alınamadı.");
         return;
       }
@@ -65,7 +55,7 @@ export function AdvisorClient() {
         ...prev,
         {
           role: "assistant",
-          content: data.answer,
+          content: data.answer!,
           mode: data.mode,
           notice: data.notice,
           referencedSlugs: data.referenced_slugs,

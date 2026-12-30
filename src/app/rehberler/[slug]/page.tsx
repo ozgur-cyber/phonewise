@@ -3,12 +3,18 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Compass } from "lucide-react";
-import { getGuideBySlug, getPhoneBySlug } from "@/lib/db/local-sqlite";
+import {
+  getCatalogGuideBySlug,
+  getCatalogGuides,
+  getCatalogPhoneBySlug,
+} from "@/lib/data/server-catalog";
 import { PhoneCard } from "@/components/PhoneCard";
 import { formatDateTR } from "@/lib/utils";
 import type { PhoneFullRecord } from "@/types/phone";
 
-export const dynamic = "force-dynamic";
+export function generateStaticParams() {
+  return getCatalogGuides().map((g) => ({ slug: g.slug }));
+}
 
 export async function generateMetadata({
   params,
@@ -16,7 +22,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const guide = getGuideBySlug(slug);
+  const guide = getCatalogGuideBySlug(slug);
   if (!guide) return { title: "Rehber Bulunamadı" };
   return {
     title: guide.title,
@@ -30,11 +36,11 @@ export default async function GuideDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const guide = getGuideBySlug(slug);
+  const guide = getCatalogGuideBySlug(slug);
   if (!guide) notFound();
 
   const relatedPhones = guide.related_phone_slugs
-    .map((s) => getPhoneBySlug(s))
+    .map((s) => getCatalogPhoneBySlug(s))
     .filter((p): p is PhoneFullRecord => Boolean(p));
 
   const paragraphs = guide.content_markdown.split(/\n\n+/);
@@ -89,7 +95,6 @@ export default async function GuideDetailPage({
         })}
       </div>
 
-      {/* CTA */}
       <div className="surface-subtle rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <h3 className="text-base font-semibold">Kendi cihazın için kişisel karar raporu al</h3>

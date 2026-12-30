@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next";
-import { listGuides, listPhones } from "@/lib/db/local-sqlite";
+import { getCatalogGuides, getCatalogPhones } from "@/lib/data/server-catalog";
+
+export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://ozgur-cyber.github.io/phonewise";
   const staticPages = [
     "",
     "/telefonlar",
@@ -18,12 +20,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: new Date(),
   }));
 
-  const phonePages = listPhones().map((p) => ({
+  const phonePages = getCatalogPhones().map((p) => ({
     url: `${baseUrl}/telefon/${p.slug}`,
     lastModified: new Date(p.verified_at),
   }));
 
-  const guidePages = listGuides().map((g) => ({
+  const guidePages = getCatalogGuides().map((g) => ({
     url: `${baseUrl}/rehberler/${g.slug}`,
     lastModified: new Date(g.updated_at),
   }));

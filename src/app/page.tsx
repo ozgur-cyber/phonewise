@@ -12,18 +12,21 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { getRegulatoryConstants, listBrands, listGuides, listPhones } from "@/lib/db/local-sqlite";
+import {
+  getCatalogBrands,
+  getCatalogGuides,
+  getCatalogPhones,
+  getCatalogRegulatory,
+} from "@/lib/data/server-catalog";
 import { HomeQuickCheck, HomeShowcaseTabs } from "@/components/HomeInteractive";
-import { formatTRY } from "@/lib/utils";
+import { assetPath, formatTRY } from "@/lib/utils";
 import { getAnyVerifiedTrPrice } from "@/lib/engines/pricing";
 
-export const dynamic = "force-dynamic";
-
 export default function HomePage() {
-  const phones = listPhones();
-  const brands = listBrands();
-  const guides = listGuides();
-  const regulatory = getRegulatoryConstants();
+  const phones = getCatalogPhones();
+  const brands = getCatalogBrands();
+  const guides = getCatalogGuides();
+  const regulatory = getCatalogRegulatory();
   const pricedCount = phones.filter((p) => getAnyVerifiedTrPrice(p) !== null).length;
 
   return (
@@ -97,7 +100,7 @@ export default function HomePage() {
           <div className="relative rounded-2xl overflow-hidden border border-[color:var(--border-hairline)] aspect-[16/9]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/hero-studio.jpg"
+              src={assetPath("/images/hero-studio.jpg")}
               alt="PhoneWise endüstriyel akıllı telefon karşılaştırma stüdyosu"
               className="w-full h-full object-cover"
             />
@@ -207,7 +210,7 @@ export default function HomePage() {
             <div className="aspect-[16/9] overflow-hidden hairline-b">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/silicon-thermal.jpg"
+                src={assetPath("/images/silicon-thermal.jpg")}
                 alt="Buhar odası soğutma ve mobil işlemci mimarisi"
                 className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
               />
@@ -233,7 +236,7 @@ export default function HomePage() {
             <div className="aspect-[16/9] overflow-hidden hairline-b">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/images/camera-optics.jpg"
+                src={assetPath("/images/camera-optics.jpg")}
                 alt="Çoklu lensli optik akıllı telefon kamera modülü"
                 className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
               />

@@ -1,9 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
-import { listPhones } from "@/lib/db/local-sqlite";
+import { getCatalogPhones } from "@/lib/data/server-catalog";
 import { GamingHubClient } from "@/components/GamingHubClient";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Oyun Performansı & 120 FPS Laboratuvarı",
@@ -12,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default function GamingHubPage() {
-  const phones = listPhones();
+  const phones = getCatalogPhones();
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
       <div className="space-y-2">

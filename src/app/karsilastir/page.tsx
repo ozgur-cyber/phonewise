@@ -1,9 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
-import { listPhones } from "@/lib/db/local-sqlite";
+import { getCatalogPhones } from "@/lib/data/server-catalog";
 import { CompareClient } from "@/components/CompareClient";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Çoklu Telefon Karşılaştırma & Gerçek Kullanım Analizi",
@@ -11,17 +9,8 @@ export const metadata: Metadata = {
     "2, 3 veya 4 telefonu teknik özellik, 120 FPS oyun, kamera, güncelleme ömrü ve Türkiye fiyat farkına göre ağırlıklı karşılaştırın.",
 };
 
-export default async function ComparePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ phones?: string }>;
-}) {
-  const params = await searchParams;
-  const allPhones = listPhones();
-  const initialSlugs = (params.phones || "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
+export default function ComparePage() {
+  const allPhones = getCatalogPhones();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
@@ -34,7 +23,7 @@ export default async function ComparePage({
         </p>
       </div>
 
-      <CompareClient allPhones={allPhones} initialSlugs={initialSlugs} />
+      <CompareClient allPhones={allPhones} initialSlugs={[]} />
     </div>
   );
 }

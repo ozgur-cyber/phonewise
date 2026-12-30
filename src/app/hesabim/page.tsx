@@ -18,6 +18,12 @@ import {
 import { useApp } from "@/components/AppProvider";
 import { formatDateTR, formatTRY } from "@/lib/utils";
 import type { PhoneFullRecord } from "@/types/phone";
+import {
+  clientAccountMutation,
+  clientGetAccountBundle,
+  clientLogout,
+  getClientSeedCatalog,
+} from "@/lib/client-api";
 
 interface AccountBundle {
   favorites: Array<{ phone_slug: string; created_at: string }>;
@@ -32,7 +38,7 @@ export default function AccountPage() {
   const router = useRouter();
   const { user, backendMode, refreshUser } = useApp();
   const [bundle, setBundle] = useState<AccountBundle | null>(null);
-  const [phones, setPhones] = useState<PhoneFullRecord[]>([]);
+  const [phones] = useState<PhoneFullRecord[]>(() => getClientSeedCatalog().phones);
   const [loading, setLoading] = useState(true);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
@@ -50,35 +56,32 @@ export default function AccountPage() {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [accRes, phRes] = await Promise.all([
-        fetch("/api/account", { cache: "no-store" }),
-        fetch("/api/phones", { cache: "no-store" }),
-      ]);
-      if (accRes.ok) {
-        setBundle(await accRes.json());
+      if (user) {
+        const b = await clientGetAccountBundle(user.id);
+        setBundle(b);
       } else {
         setBundle(null);
-      }
-      if (phRes.ok) {
-        const pd = await phRes.json();
-        setPhones(pd.phones || []);
       }
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     void loadData();
-  }, [loadData, user]);
+  }, [loadData]);
 
   const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await clientLogout();
     await refreshUser();
     router.push("/");
   };
 
   const handleVerifyLocal = async () => {
+    if (backendMode !== "local_sqlite") {
+      setStatusMsg("Supabase modunda gelen kutunuzdaki doğrulama bağlantısını kullanın.");
+      return;
+    }
     const res = await fetch("/api/auth/verify-local", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -91,47 +94,42 @@ export default function AccountPage() {
 
   const handleSaveDevice = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch("/api/account", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "save_device",
-        phone_slug: devSlug,
-        storage_gb: devStorage,
-        battery_health_pct: devBat,
-        purchase_year: devYear,
-        is_current: true,
-      }),
+    const res = await clientAccountMutation(user?.id ?? null, {
+      action: "save_device",
+      phone_slug: devSlug,
+      storage_gb: devStorage,
+      battery_health_pct: devBat,
+      purchase_year: devYear,
+      is_current: true,
     });
     if (res.ok) {
       setStatusMsg("Cihaz profilinize ve değişim geçmişinize eklendi.");
       void loadData();
+    } else if (res.error) {
+      setStatusMsg(res.error);
     }
   };
 
   const handleSaveBudget = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await fetch("/api/account", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "save_budget",
-        title: budTitle,
-        ideal_budget_try: budIdeal,
-        max_budget_try: budMax,
-      }),
+    const res = await clientAccountMutation(user?.id ?? null, {
+      action: "save_budget",
+      title: budTitle,
+      ideal_budget_try: budIdeal,
+      max_budget_try: budMax,
     });
     if (res.ok) {
       setStatusMsg("Bütçe planınız kaydedildi.");
       void loadData();
+    } else if (res.error) {
+      setStatusMsg(res.error);
     }
   };
 
   const handleDeleteAlert = async (alertId: string) => {
-    await fetch("/api/account", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "delete_alert", alert_id: alertId }),
+    await clientAccountMutation(user?.id ?? null, {
+      action: "delete_alert",
+      alert_id: alertId,
     });
     void loadData();
   };

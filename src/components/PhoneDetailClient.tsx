@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -46,6 +46,11 @@ import {
 import { DEVICE_CONDITIONS } from "@/lib/data/brands-and-reference";
 import { PhoneVisual } from "./PhoneCard";
 import { useApp } from "./AppProvider";
+import {
+  clientAccountMutation,
+  clientListReviews,
+  clientSubmitReview,
+} from "@/lib/client-api";
 
 type PriceTab = "new_tr" | "used_tr" | "refurbished" | "abroad";
 
@@ -88,6 +93,10 @@ export function PhoneDetailClient({
 
   // Real User Review Form State
   const [reviews, setReviews] = useState<UserReview[]>(initialReviews);
+
+  useEffect(() => {
+    void clientListReviews(phone.slug).then(setReviews);
+  }, [phone.slug, user]);
   const [revTitle, setRevTitle] = useState("");
   const [revBody, setRevBody] = useState("");
   const [revVariant, setRevVariant] = useState(
@@ -157,23 +166,19 @@ export function PhoneDetailClient({
       setActionMsg("Mevcut telefonunuzu kaydetmek için giriş yapmalısınız.");
       return;
     }
-    const res = await fetch("/api/account", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "save_device",
-        phone_slug: phone.slug,
-        ram_gb: phone.specs.ram_options_gb?.[0] ?? null,
-        storage_gb: phone.specs.storage_options_gb?.[0] ?? null,
-        purchase_year: phone.release_year,
-        battery_health_pct: 90,
-        is_current: true,
-      }),
+    const res = await clientAccountMutation(user.id, {
+      action: "save_device",
+      phone_slug: phone.slug,
+      ram_gb: phone.specs.ram_options_gb?.[0] ?? null,
+      storage_gb: phone.specs.storage_options_gb?.[0] ?? null,
+      purchase_year: phone.release_year,
+      battery_health_pct: 90,
+      is_current: true,
     });
     if (res.ok) {
       setActionMsg(`${phone.name} mevcut telefonunuz olarak profilinize kaydedildi.`);
     } else {
-      setActionMsg("Kaydetme sırasında hata oluştu.");
+      setActionMsg(res.error || "Kaydetme sırasında hata oluştu.");
     }
   };
 
@@ -183,22 +188,17 @@ export function PhoneDetailClient({
       setActionMsg("Fiyat alarmı kurmak için giriş yapmalısınız.");
       return;
     }
-    const res = await fetch("/api/account", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "add_alert",
-        phone_slug: phone.slug,
-        target_price_try: alertTarget,
-        market_category: "new_tr",
-      }),
+    const res = await clientAccountMutation(user.id, {
+      action: "add_alert",
+      phone_slug: phone.slug,
+      target_price_try: alertTarget,
+      market_category: "new_tr",
     });
-    const data = await res.json();
     if (res.ok) {
       setActionMsg(`${formatTRY(alertTarget)} hedefi için fiyat alarmı oluşturuldu.`);
       setShowAlertBox(false);
     } else {
-      setActionMsg(data.error || "Alarm oluşturulamadı.");
+      setActionMsg(res.error || "Alarm oluşturulamadı.");
     }
   };
 
@@ -207,29 +207,24 @@ export function PhoneDetailClient({
     setRevSubmitting(true);
     setRevMsg(null);
     try {
-      const res = await fetch("/api/reviews", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          phone_slug: phone.slug,
-          variant_label: revVariant,
-          ownership_months: Number(revMonths),
-          usage_scenario: revScenario,
-          title: revTitle,
-          body: revBody,
-          rating_overall: revOverall,
-          rating_battery: revBattery,
-          rating_thermals: revThermals,
-          rating_camera: revCamera,
-          rating_gaming: revGaming,
-        }),
+      const data = await clientSubmitReview(user, {
+        phone_slug: phone.slug,
+        variant_label: revVariant,
+        ownership_months: Number(revMonths),
+        usage_scenario: revScenario,
+        title: revTitle,
+        body: revBody,
+        rating_overall: revOverall,
+        rating_battery: revBattery,
+        rating_thermals: revThermals,
+        rating_camera: revCamera,
+        rating_gaming: revGaming,
       });
-      const data = await res.json();
-      if (!res.ok) {
+      if (!data.ok) {
         setRevMsg(data.error || "Yorum gönderilemedi.");
       } else {
-        setRevMsg(data.message);
-        setReviews((prev) => [data.review, ...prev]);
+        setRevMsg(data.message || "Yorumunuz moderasyona gönderildi.");
+        if (data.review) setReviews((prev) => [data.review!, ...prev]);
         setRevTitle("");
         setRevBody("");
       }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Filter, RotateCcw, Search } from "lucide-react";
 import type { Brand, PhoneFullRecord } from "@/types/phone";
 import { PhoneCard } from "./PhoneCard";
@@ -19,6 +19,14 @@ export function CatalogExplorer({
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [brand, setBrand] = useState(initialBrand);
+
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const b = sp.get("brand");
+    const q = sp.get("q");
+    if (b) setBrand(b);
+    if (q) setQuery(q);
+  }, []);
   const [os, setOs] = useState("");
   const [segment, setSegment] = useState("");
   const [minYear, setMinYear] = useState(0);

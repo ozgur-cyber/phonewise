@@ -1,9 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
-import { listBrands, listPhones } from "@/lib/db/local-sqlite";
+import { getCatalogBrands, getCatalogPhones } from "@/lib/data/server-catalog";
 import { CatalogExplorer } from "@/components/CatalogExplorer";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Tüm Akıllı Telefonlar (25 Marka Veritabanı)",
@@ -11,14 +9,9 @@ export const metadata: Metadata = {
     "Apple, Samsung, Xiaomi, Redmi, POCO, Honor, Huawei, Pixel, OnePlus, Nothing, Asus ve 25 markanın doğrulanmış teknik özellikleri ve 4 katmanlı Türkiye fiyatları.",
 };
 
-export default async function PhonesCatalogPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ brand?: string; q?: string }>;
-}) {
-  const params = await searchParams;
-  const phones = listPhones();
-  const brands = listBrands();
+export default function PhonesCatalogPage() {
+  const phones = getCatalogPhones();
+  const brands = getCatalogBrands();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
@@ -31,12 +24,7 @@ export default async function PhonesCatalogPage({
         </p>
       </div>
 
-      <CatalogExplorer
-        initialPhones={phones}
-        brands={brands}
-        initialBrand={params.brand || ""}
-        initialQuery={params.q || ""}
-      />
+      <CatalogExplorer initialPhones={phones} brands={brands} />
     </div>
   );
 }

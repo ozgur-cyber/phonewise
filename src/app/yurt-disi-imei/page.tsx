@@ -1,9 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
-import { getRegulatoryConstants, listPhones } from "@/lib/db/local-sqlite";
+import { getCatalogPhones, getCatalogRegulatory } from "@/lib/data/server-catalog";
 import { AbroadImeiClient } from "@/components/AbroadImeiClient";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Yurt Dışı Telefon & 2026 IMEI Kayıt Maliyeti Hesaplayıcı",
@@ -12,8 +10,8 @@ export const metadata: Metadata = {
 };
 
 export default function AbroadImeiPage() {
-  const phones = listPhones();
-  const regulatory = getRegulatoryConstants();
+  const phones = getCatalogPhones();
+  const regulatory = getCatalogRegulatory();
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
       <div className="space-y-2">

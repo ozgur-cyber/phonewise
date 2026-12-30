@@ -2,10 +2,8 @@ import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { BookOpen } from "lucide-react";
-import { listGuides } from "@/lib/db/local-sqlite";
+import { getCatalogGuides } from "@/lib/data/server-catalog";
 import { formatDateTR } from "@/lib/utils";
-
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Akıllı Telefon Alım Rehberleri (15 Kapsamlı Rehber)",
@@ -14,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default function GuidesIndexPage() {
-  const guides = listGuides();
+  const guides = getCatalogGuides();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">

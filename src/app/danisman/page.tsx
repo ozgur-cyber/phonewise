@@ -2,8 +2,6 @@ import React from "react";
 import type { Metadata } from "next";
 import { AdvisorClient } from "@/components/AdvisorClient";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Yapay Zekâ ve Veri Tabanlı Telefon Danışmanı",
   description:

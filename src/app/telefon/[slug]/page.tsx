@@ -1,13 +1,18 @@
 import React from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth/session";
-import { getPhoneBySlug, getRegulatoryConstants, listReviewsForPhone } from "@/lib/db/local-sqlite";
+import {
+  getCatalogPhoneBySlug,
+  getCatalogPhones,
+  getCatalogRegulatory,
+} from "@/lib/data/server-catalog";
 import { PhoneDetailClient } from "@/components/PhoneDetailClient";
 import { getAnyVerifiedTrPrice } from "@/lib/engines/pricing";
 import { formatTRY } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+export function generateStaticParams() {
+  return getCatalogPhones().map((p) => ({ slug: p.slug }));
+}
 
 export async function generateMetadata({
   params,
@@ -15,7 +20,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const phone = getPhoneBySlug(slug);
+  const phone = getCatalogPhoneBySlug(slug);
   if (!phone) return { title: "Telefon Bulunamadı" };
   const price = getAnyVerifiedTrPrice(phone);
   return {
@@ -30,17 +35,15 @@ export default async function PhoneDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const phone = getPhoneBySlug(slug);
+  const phone = getCatalogPhoneBySlug(slug);
   if (!phone) notFound();
 
-  const user = await getCurrentUser();
-  const reviews = listReviewsForPhone(slug, user?.id, user?.role === "admin");
-  const regulatory = getRegulatoryConstants();
+  const regulatory = getCatalogRegulatory();
 
   return (
     <PhoneDetailClient
       phone={phone}
-      initialReviews={reviews}
+      initialReviews={[]}
       regulatory={regulatory}
     />
   );

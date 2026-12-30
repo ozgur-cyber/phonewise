@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:gh-pages": "node scripts/build-gh-pages.mjs",
+    "supabase:provision": "node scripts/provision-supabase.mjs",
     "start": "next start",
     "lint": "eslint"
   },

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Calculator, RefreshCcw, ShieldAlert } from "lucide-react";
 import type { PhoneFullRecord } from "@/types/phone";
@@ -18,6 +18,12 @@ export function SecondHandClient({
   const [slug, setSlug] = useState(
     phones.some((p) => p.slug === initialSlug) ? initialSlug : phones[0]?.slug || ""
   );
+
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const ph = sp.get("phone");
+    if (ph && phones.some((p) => p.slug === ph)) setSlug(ph);
+  }, [phones]);
   const phone = phones.find((p) => p.slug === slug) ?? phones[0];
 
   const [conditionCode, setConditionCode] = useState<string>("used_very_clean");

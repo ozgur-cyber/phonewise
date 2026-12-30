@@ -65,17 +65,21 @@ begin
 end $$;
 
 -- Rehberler: yalnızca yayınlanmış rehberler kamuya açık
+drop policy if exists "public_read_published_guides" on public.guides;
 create policy "public_read_published_guides" on public.guides
   for select using (is_published = true or public.is_admin());
+drop policy if exists "admin_write_guides" on public.guides;
 create policy "admin_write_guides" on public.guides
   for all using (public.is_admin()) with check (public.is_admin());
 
 -- -----------------------------------------------------------------------------
 -- PROFİLLER: Kullanıcı kendi profilini görür/günceller, rolünü değiştiremez
 -- -----------------------------------------------------------------------------
+drop policy if exists "profiles_select_own_or_admin" on public.profiles;
 create policy "profiles_select_own_or_admin" on public.profiles
   for select using (auth.uid() = id or public.is_admin());
 
+drop policy if exists "profiles_update_own_safe" on public.profiles;
 create policy "profiles_update_own_safe" on public.profiles
   for update using (auth.uid() = id)
   with check (
@@ -83,6 +87,7 @@ create policy "profiles_update_own_safe" on public.profiles
     and role = (select role from public.profiles where id = auth.uid())
   );
 
+drop policy if exists "profiles_admin_all" on public.profiles;
 create policy "profiles_admin_all" on public.profiles
   for all using (public.is_admin()) with check (public.is_admin());
 
@@ -106,23 +111,29 @@ end $$;
 -- YORUMLAR: Onaylı yorumlar kamuya açık, kullanıcı kendi yorumunu ekler/siler,
 -- moderasyon durumunu yalnızca admin değiştirebilir
 -- -----------------------------------------------------------------------------
+drop policy if exists "reviews_public_approved" on public.reviews;
 create policy "reviews_public_approved" on public.reviews
   for select using (moderation_status = 'approved' or auth.uid() = user_id or public.is_admin());
 
+drop policy if exists "reviews_user_insert" on public.reviews;
 create policy "reviews_user_insert" on public.reviews
   for insert with check (auth.uid() = user_id and moderation_status = 'pending');
 
+drop policy if exists "reviews_user_delete_own" on public.reviews;
 create policy "reviews_user_delete_own" on public.reviews
   for delete using (auth.uid() = user_id or public.is_admin());
 
+drop policy if exists "reviews_admin_moderate" on public.reviews;
 create policy "reviews_admin_moderate" on public.reviews
   for update using (public.is_admin()) with check (public.is_admin());
 
 -- -----------------------------------------------------------------------------
 -- YÖNETİCİ GÜNLÜĞÜ: Yalnızca admin okuyabilir ve ekleyebilir (silme kapalı)
 -- -----------------------------------------------------------------------------
+drop policy if exists "admin_logs_select_admin" on public.admin_logs;
 create policy "admin_logs_select_admin" on public.admin_logs
   for select using (public.is_admin());
 
+drop policy if exists "admin_logs_insert_admin" on public.admin_logs;
 create policy "admin_logs_insert_admin" on public.admin_logs
   for insert with check (public.is_admin());

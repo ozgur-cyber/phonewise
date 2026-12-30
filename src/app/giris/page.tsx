@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { KeyRound, LogIn } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
+import { clientLogin, clientResetPassword } from "@/lib/client-api";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -24,13 +25,8 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
+      const data = await clientLogin(email, password);
+      if (!data.ok) {
         setError(data.error || "Giriş başarısız.");
         return;
       }
@@ -44,17 +40,8 @@ export default function LoginPage() {
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
     setResetMsg(null);
-    const res = await fetch("/api/auth/verify-local", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "request_password_reset",
-        email: resetEmail,
-        new_password: resetNewPw || undefined,
-      }),
-    });
-    const data = await res.json();
-    setResetMsg(data.message || data.error);
+    const d = await clientResetPassword(resetEmail, resetNewPw || undefined);
+    setResetMsg(d.message);
   };
 
   return (
@@ -65,6 +52,12 @@ export default function LoginPage() {
           Karar raporlarını, favorilerini ve fiyat alarmlarını her cihazdan yönet.
         </p>
       </div>
+
+      {backendMode === "static_unconfigured" && (
+        <div className="rounded-2xl p-4 text-xs border bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-200 leading-relaxed">
+          <strong>Supabase Bağlantısı Bekleniyor:</strong> GitHub Pages üzerinde gerçek kullanıcı girişi ve veritabanı kaydı için <code className="font-mono-num">NEXT_PUBLIC_SUPABASE_URL</code> ve <code className="font-mono-num">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> değişkenleri bağlandığında bu form doğrudan Supabase Auth ile çalışır.
+        </div>
+      )}
 
       <form onSubmit={handleLogin} className="surface-card rounded-2xl p-6 space-y-4">
         <label className="block space-y-1 text-xs">
@@ -158,7 +151,7 @@ export default function LoginPage() {
             Yerel SQLite Geliştirme Modu Aktif
           </div>
           <p>
-            Kendi yeni hesabınızı ücretsiz oluşturabilirsiniz. Yönetici panelini (<code className="font-mono-num">/admin</code>) yerel test etmek için:
+            Yönetici panelini (<code className="font-mono-num">/admin</code>) yerel test etmek için:
           </p>
           <p className="font-mono-num text-[11px] text-[color:var(--text-primary)]">
             admin@phonewise.local / PhoneWiseAdmin2026!

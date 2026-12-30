@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -17,6 +17,7 @@ import {
 import type { Brand, DecisionReport, DecisionWizardInput, PhoneFullRecord } from "@/types/phone";
 import { cn, formatTRY } from "@/lib/utils";
 import { useApp } from "./AppProvider";
+import { clientRunDecision } from "@/lib/client-api";
 
 const STEP_LABELS = [
   "Mevcut Telefon",
@@ -130,6 +131,19 @@ export function DecisionWizardClient({
     consider_abroad: false,
   });
 
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const cur = sp.get("current");
+    const bat = sp.get("battery");
+    if (cur || bat) {
+      setForm((prev) => ({
+        ...prev,
+        current_phone_slug: cur && phones.some((p) => p.slug === cur) ? cur : prev.current_phone_slug,
+        battery_health_pct: bat && !Number.isNaN(Number(bat)) ? Number(bat) : prev.battery_health_pct,
+      }));
+    }
+  }, [phones]);
+
   const toggleArray = (field: "issues" | "usage_scenarios" | "ecosystem_devices" | "liked_brands" | "disliked_brands", val: string) => {
     setForm((prev) => ({
       ...prev,
@@ -144,23 +158,14 @@ export function DecisionWizardClient({
     setError(null);
     setSavedNotice(null);
     try {
-      const res = await fetch("/api/decision", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, save_to_account: saveToAccount }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Rapor oluşturulamadı.");
-        return;
-      }
+      const data = await clientRunDecision(form, phones, user, saveToAccount);
       setReport(data.report);
-      if (data.saved_id) {
+      if (data.saved) {
         setSavedNotice("Karar raporunuz profilinize kaydedildi (Hesabım sayfasından istediğiniz zaman ulaşabilirsiniz).");
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch {
-      setError("Sunucu bağlantı hatası oluştu.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Rapor oluşturulamadı.");
     } finally {
       setLoading(false);
     }

@@ -62,7 +62,11 @@ export function Footer() {
               </span>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md surface-subtle font-mono-num">
                 <Database className="w-3.5 h-3.5 text-[#0071e3]" />
-                {backendMode === "supabase" ? "Supabase PostgreSQL Aktif" : "Yerel SQLite Modu (Supabase Hazır)"}
+                {backendMode === "supabase"
+                  ? "Supabase PostgreSQL & Auth Aktif"
+                  : backendMode === "static_unconfigured"
+                  ? "GitHub Pages (Supabase Bağlantısı Bekleniyor)"
+                  : "Yerel SQLite Modu (Supabase Hazır)"}
               </span>
             </div>
           </div>
