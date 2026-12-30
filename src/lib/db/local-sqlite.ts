@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
@@ -23,8 +24,22 @@ import type {
   UserReview,
 } from "@/types/phone";
 
-const DB_DIR = path.join(process.cwd(), "data");
-const DB_PATH = path.join(DB_DIR, "phonewise.db");
+function resolveWritableDbPath(): string {
+  const preferredDir = path.join(process.cwd(), "data");
+  try {
+    if (!fs.existsSync(preferredDir)) {
+      fs.mkdirSync(preferredDir, { recursive: true });
+    }
+    fs.accessSync(preferredDir, fs.constants.W_OK);
+    return path.join(preferredDir, "phonewise.db");
+  } catch {
+    const tmpDir = path.join(os.tmpdir(), "phonewise-data");
+    if (!fs.existsSync(tmpDir)) {
+      fs.mkdirSync(tmpDir, { recursive: true });
+    }
+    return path.join(tmpDir, "phonewise.db");
+  }
+}
 
 let dbInstance: DatabaseSync | null = null;
 
@@ -43,10 +58,8 @@ export function verifyPassword(password: string, stored: string): boolean {
 
 export function getDb(): DatabaseSync {
   if (dbInstance) return dbInstance;
-  if (!fs.existsSync(DB_DIR)) {
-    fs.mkdirSync(DB_DIR, { recursive: true });
-  }
-  const db = new DatabaseSync(DB_PATH);
+  const dbPath = resolveWritableDbPath();
+  const db = new DatabaseSync(dbPath);
   db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
   initSchema(db);
   seedIfEmpty(db);

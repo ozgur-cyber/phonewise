@@ -42,7 +42,7 @@ yarn-error.log*
 next-env.d.ts
 
 # local sqlite persistence
-data/
+/data/
 *.db
 *.db-shm
 *.db-wal
@@ -50,4 +50,5 @@ data/
 # temporary gh-pages static export backup
 .tmp-api-backup/
 .supabase-public-config.json
+.netlify/
 
