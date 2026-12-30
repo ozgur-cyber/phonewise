@@ -142,15 +142,23 @@ async function runMigrations(projectRef) {
 }
 
 async function configureAuthUrls(projectRef) {
-  const siteUrl = "https://ozgur-cyber.github.io/phonewise";
+  const phonewiseUrl = "https://ozgur-cyber.github.io/phonewise";
   try {
-    await api("PATCH", `/projects/${projectRef}/config/auth`, {
-      site_url: siteUrl,
-      uri_allow_list: `${siteUrl}/**,http://localhost:3000/**`,
-    });
-    console.log(`[supabase:provision] Configured Supabase Auth site_url to ${siteUrl}`);
+    const current = await api("GET", `/projects/${projectRef}/config/auth`);
+    const existingList = String(current?.uri_allow_list || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const additions = [`${phonewiseUrl}/**`, "http://localhost:3000/**"];
+    const merged = Array.from(new Set([...existingList, ...additions])).join(",");
+    const payload = { uri_allow_list: merged };
+    if (!current?.site_url || current.site_url.includes("localhost")) {
+      payload.site_url = phonewiseUrl;
+    }
+    await api("PATCH", `/projects/${projectRef}/config/auth`, payload);
+    console.log(`[supabase:provision] Updated Supabase Auth uri_allow_list: ${merged}`);
   } catch (err) {
-    console.warn("[supabase:provision] Could not update auth site_url automatically:", err.message);
+    console.warn("[supabase:provision] Could not update auth config automatically:", err.message);
   }
 }
 

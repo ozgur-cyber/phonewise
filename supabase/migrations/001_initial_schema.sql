@@ -64,6 +64,15 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+insert into public.profiles (id, email, full_name, email_verified)
+select
+  u.id,
+  coalesce(u.email, ''),
+  coalesce(u.raw_user_meta_data ->> 'full_name', split_part(coalesce(u.email, ''), '@', 1)),
+  u.email_confirmed_at is not null
+from auth.users u
+on conflict (id) do nothing;
+
 -- -----------------------------------------------------------------------------
 -- 3. MARKALAR VE TELEFON KATALOĞU
 -- -----------------------------------------------------------------------------
