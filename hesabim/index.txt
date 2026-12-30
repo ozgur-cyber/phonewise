@@ -1,0 +1,50 @@
+1:"/phonewise/_next/static/chunks/12zzghlqdi8c5.js"
+2:"/phonewise/_next/static/chunks/0d4iicl_8hxed.js"
+3:"/phonewise/_next/static/chunks/0nxpp9s59tbwy.js"
+4:"/phonewise/_next/static/chunks/3wi6mqf2qy5qa.js"
+5:"/phonewise/_next/static/chunks/0szjnop86-r2p.js"
+6:"LoadingBoundaryProvider"
+7:I[39756,["$1","$2","$3","$4","$5"],"$6"]
+8:"$Sreact.fragment"
+9:I[35885,["$1","$2","$3","$4","$5"],"AppProvider"]
+a:I[45678,["$1","$2","$3","$4","$5"],"Navbar"]
+b:I[39756,["$1","$2","$3","$4","$5"],"default"]
+c:"/phonewise/_next/static/chunks/27fagglbxf_xl.js"
+d:I[58298,["$1","$2","$3","$4","$5","$c"],"default"]
+e:I[37457,["$1","$2","$3","$4","$5"],"default"]
+19:I[68027,["$1","$2","$3","$4","$5"],"default",1]
+:HL["/phonewise/_next/static/chunks/0gwkb38wkb5mh.css","style"]
+:HL["/phonewise/_next/static/media/53897e768d329f66-s.p.3t6q91iet4nsy.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/phonewise/_next/static/media/d8aeca813a9ab546-s.p.18rizl4rsrl42.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+15:X
+16:[["children",{"s":"__PAGE__","h":512,"d":{"r":"$L17","p":false,"v":null}}]]
+13:[["children",{"s":"hesabim","h":512,"d":{"r":"$L14","p":false,"v":"$15"},"c":"$Q16"}]]
+0:{"P":null,"c":["","hesabim",""],"q":"","i":false,"t":{"t":{"s":"","h":532,"d":{"r":["$","$L7",null,{"loading":[["$","div","l",{"className":"max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-6 animate-pulse","children":[["$","div",null,{"className":"h-9 w-72 rounded-xl bg-[color:var(--bg-subtle)]"}],["$","div",null,{"className":"h-4 w-96 max-w-full rounded-lg bg-[color:var(--bg-subtle)]"}],["$","div",null,{"className":"grid grid-cols-1 md:grid-cols-3 gap-4 pt-4","children":[["$","div","1",{"className":"surface-card rounded-2xl p-5 h-64 space-y-4","children":[["$","div",null,{"className":"h-5 w-40 rounded bg-[color:var(--bg-subtle)]"}],["$","div",null,{"className":"h-28 w-full rounded-xl bg-[color:var(--bg-subtle)]"}],["$","div",null,{"className":"h-8 w-full rounded-lg bg-[color:var(--bg-subtle)]"}]]}],["$","div","2",{"className":"surface-card rounded-2xl p-5 h-64 space-y-4","children":[["$","div",null,{"className":"h-5 w-40 rounded bg-[color:var(--bg-subtle)]"}],["$","div",null,{"className":"h-28 w-full rounded-xl bg-[color:var(--bg-subtle)]"}],["$","div",null,{"className":"h-8 w-full rounded-lg bg-[color:var(--bg-subtle)]"}]]}],["$","div","3",{"className":"surface-card rounded-2xl p-5 h-64 space-y-4","children":[["$","div",null,{"className":"h-5 w-40 rounded bg-[color:var(--bg-subtle)]"}],["$","div",null,{"className":"h-28 w-full rounded-xl bg-[color:var(--bg-subtle)]"}],["$","div",null,{"className":"h-8 w-full rounded-lg bg-[color:var(--bg-subtle)]"}]]}],["$","div","4",{"className":"surface-card rounded-2xl p-5 h-64 space-y-4","children":[["$","div",null,{"className":"h-5 w-40 rounded bg-[color:var(--bg-subtle)]"}],["$","div",null,{"className":"h-28 w-full rounded-xl bg-[color:var(--bg-subtle)]"}],["$","div",null,{"className":"h-8 w-full rounded-lg bg-[color:var(--bg-subtle)]"}]]}],["$","div","5",{"className":"surface-card rounded-2xl p-5 h-64 space-y-4","children":[["$","div",null,{"className":"h-5 w-40 rounded bg-[color:var(--bg-subtle)]"}],["$","div",null,{"className":"h-28 w-full rounded-xl bg-[color:var(--bg-subtle)]"}],["$","div",null,{"className":"h-8 w-full rounded-lg bg-[color:var(--bg-subtle)]"}]]}],["$","div","6",{"className":"surface-card rounded-2xl p-5 h-64 space-y-4","children":[["$","div",null,{"className":"h-5 w-40 rounded bg-[color:var(--bg-subtle)]"}],["$","div",null,{"className":"h-28 w-full rounded-xl bg-[color:var(--bg-subtle)]"}],["$","div",null,{"className":"h-8 w-full rounded-lg bg-[color:var(--bg-subtle)]"}]]}]]}]]}],[],null],"children":["$","$8","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/phonewise/_next/static/chunks/0gwkb38wkb5mh.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/phonewise/_next/static/chunks/12zzghlqdi8c5.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/phonewise/_next/static/chunks/0d4iicl_8hxed.js","async":true,"nonce":"$undefined"}],["$","script","script-2",{"src":"/phonewise/_next/static/chunks/0nxpp9s59tbwy.js","async":true,"nonce":"$undefined"}],["$","script","script-3",{"src":"/phonewise/_next/static/chunks/3wi6mqf2qy5qa.js","async":true,"nonce":"$undefined"}],["$","script","script-4",{"src":"/phonewise/_next/static/chunks/0szjnop86-r2p.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"tr","className":"DpEtSa_variable _78ed6G_variable","suppressHydrationWarning":true,"children":["$","body",null,{"className":"min-h-screen flex flex-col antialiased","children":["$","$L9",null,{"children":[["$","$La",null,{}],["$","main",null,{"className":"flex-1","children":["$","$Lb",null,{"parallelRouterKey":"children","error":"$d","errorStyles":[],"errorScripts":[["$","script","script-0",{"src":"/phonewise/_next/static/chunks/27fagglbxf_xl.js","async":true,"nonce":"$undefined"}]],"template":["$","$Le",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","div",null,{"className":"max-w-lg mx-auto px-4 py-20 text-center space-y-4","children":[["$","p",null,{"className":"font-mono-num text-sm text-[#0071e3] font-semibold","children":"404"}],["$","h1",null,{"className":"text-2xl font-semibold","children":"Aradığınız Sayfa Bulunamadı"}],["$","p",null,{"className":"text-sm text-[color:var(--text-secondary)]","children":"İstediğiniz telefon modeli veya rehber kaldırılmış ya da adresi değişmiş olabilir."}],["$","div",null,{"className":"flex justify-center gap-3 pt-2","children":["$Lf","$L10"]}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}],"$L11","$L12"]}]}]}]]}]}],"p":false,"v":null},"c":"$Q13"},"h":{"r":"$L18","p":false,"v":null}},"m":"$undefined","G":["$19",["$L1a"]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"nxWnKCx12FoxUW7pc9znw"}
+1b:I[22016,["$1","$2","$3","$4","$5"],""]
+1c:"CompareFloatingBar"
+1d:I[13642,["$1","$2","$3","$4","$5"],"$1c"]
+1e:I[13642,["$1","$2","$3","$4","$5"],"Footer"]
+1f:I[47257,["$1","$2","$3","$4","$5"],"ClientPageRoot"]
+20:"/phonewise/_next/static/chunks/0o_memi4_9mo-.js"
+21:I[4217,["$1","$2","$3","$4","$5","$20"],"default"]
+24:I[97367,["$1","$2","$3","$4","$5"],"OutletBoundary"]
+25:"$Sreact.suspense"
+27:"ViewportBoundary"
+28:I[97367,["$1","$2","$3","$4","$5"],"$27"]
+2a:"MetadataBoundary"
+2b:I[97367,["$1","$2","$3","$4","$5"],"$2a"]
+f:["$","$L1b",null,{"href":"/telefonlar","className":"px-4 py-2.5 rounded-xl bg-[#0071e3] text-white text-xs font-semibold","children":"Tüm Telefonlara Git"}]
+10:["$","$L1b",null,{"href":"/","className":"px-4 py-2.5 rounded-xl surface-card text-xs font-semibold","children":"Ana Sayfa"}]
+11:["$","$L1d",null,{}]
+12:["$","$L1e",null,{}]
+14:["$","$8","c",{"children":[null,["$","$Lb",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$Le",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}]
+17:["$","$8","c",{"children":[["$","$L1f",null,{"Component":"$21","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@22","$@23"]}}],[["$","script","script-0",{"src":"/phonewise/_next/static/chunks/0o_memi4_9mo-.js","async":true,"nonce":"$undefined"}]],["$","$L24",null,{"children":["$","$25",null,{"name":"Next.MetadataOutlet","children":"$@26"}]}]]}]
+18:["$","$8","h",{"children":[null,["$","$L28",null,{"children":"$L29"}],["$","$L2b",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$25",null,{"name":"Next.Metadata","children":"$L2c"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}]
+1a:["$","link","0",{"rel":"stylesheet","href":"/phonewise/_next/static/chunks/0gwkb38wkb5mh.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]
+15:C
+22:{}
+23:"$17:props:children:0:props:serverProvidedParams:params"
+29:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+2d:I[27201,["$1","$2","$3","$4","$5"],"IconMark"]
+26:null
+2c:[["$","title","0",{"children":"PhoneWise — Akıllı Telefon Karar ve Alım Danışmanı"}],["$","meta","1",{"name":"description","content":"Telefonunu değiştirmeli misin? Gerçek doğrulanmış teknik veriler, 4 katmanlı Türkiye fiyat sistemi, 2026 IMEI harcı hesaplayıcı, oyun FPS analizleri ve bütçe koruyucu 5 adımlı karar testi."}],["$","meta","2",{"name":"keywords","content":"telefon alım danışmanı,telefon değiştirme testi,telefon karşılaştırma,IMEI kayıt ücreti 2026,ikinci el telefon değeri,oyun telefonu 120 FPS"}],["$","link","3",{"rel":"icon","href":"/phonewise/favicon.ico?favicon.117ezoe8m31dk.ico","sizes":"48x48","type":"image/x-icon"}],["$","$L2d","4",{}]]

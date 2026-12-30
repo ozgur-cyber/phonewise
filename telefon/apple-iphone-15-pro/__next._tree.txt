@@ -1,0 +1,7 @@
+:HL["/phonewise/_next/static/chunks/0gwkb38wkb5mh.css","style"]
+:HL["/phonewise/_next/static/media/53897e768d329f66-s.p.3t6q91iet4nsy.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/phonewise/_next/static/media/d8aeca813a9ab546-s.p.18rizl4rsrl42.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":{"n":"slug","t":"d","k":"apple-iphone-15-pro","s":[]},"h":96,"c":"$Q3"}]]
+1:[["children",{"s":"telefon","h":96,"c":"$Q2"}]]
+0:{"b":"nxWnKCx12FoxUW7pc9znw","t":{"t":{"s":"","h":84,"c":"$Q1"}}}
